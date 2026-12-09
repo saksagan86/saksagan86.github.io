@@ -1,6 +1,18 @@
 # Portfolio saksagan86
 
-Dit is mijn portfoliosite voor het vak WPFW. In de hoofdmap staat de frontend (HTML, CSS en JavaScript). In de map `backend/PortfolioApi` staat de backend die ik voor Opdracht 3 heb gemaakt.
+Dit is mijn portfoliosite voor het vak WPFW.
+
+- `frontend`: de React-app (Vite) uit Opdracht 5. Deze haalt alle gegevens uit de eigen API.
+- `backend/PortfolioApi`: de ASP.NET Core-API uit Opdracht 3 en 4.
+- `backend/PortfolioApi.Tests`: de xUnit-tests.
+- In de hoofdmap staan nog de statische HTML-, CSS- en JavaScript-pagina's uit Opdracht 1 en 2.
+
+## Snel starten (frontend + API + database)
+
+1. Zorg dat SQL Server Express draait (zie hieronder).
+2. Terminal 1, API: ga naar `backend/PortfolioApi` en voer `dotnet run` uit. De API draait op http://localhost:5274.
+3. Terminal 2, React: ga naar `frontend`, voer eenmalig `npm install` uit en daarna `npm run dev`.
+4. Open http://localhost:5173 in de browser.
 
 ## Backend
 
@@ -70,10 +82,66 @@ Voor gebruikers gebruik ik ASP.NET Core Identity met EF Core. De gebruikers en r
 2. Open `backend/scripts/rol-toekennen.sql` in SSMS. Vul bij `@Email` het e-mailadres in en bij `@Rol` de rol (`Editor` of `Admin`) en voer het script uit. Doe dit een keer voor de Editor en een keer voor de Admin.
 3. Log daarna opnieuw in met die gebruiker. De rollen staan in de cookie, dus na een rolwijziging moet je altijd opnieuw inloggen.
 
+## Opdracht 5: React-frontend
+
+De frontend staat in de map `frontend`. Het is een React-app gemaakt met Vite, in JavaScript, met React Router voor de pagina's.
+
+### Wat je nodig hebt
+
+- Node.js 22.12 of nieuwer (met npm)
+- De API en SQL Server uit de vorige hoofdstukken
+
+### Starten
+
+1. Start eerst de API: `dotnet run` in `backend/PortfolioApi`.
+2. Ga naar de map `frontend` en voer eenmalig `npm install` uit.
+3. Voer `npm run dev` uit en open http://localhost:5173.
+
+Productiebuild maken: `npm run build` in de map `frontend`. De gebouwde bestanden komen in `frontend/dist`.
+
+### Pagina's
+
+- `/projects` en `/projects/:projectId`: lijst en detail van projecten.
+- `/blog` en `/blog/:blogpostId`: lijst en detail van blogposts.
+- `/login` en `/register`: inloggen en een account maken (nieuw account = Gast).
+- Elke andere URL toont "Pagina niet gevonden".
+
+Iedereen kan lezen. Is de gebruiker Editor of Admin, dan toont de app ook knoppen om toe te voegen, te wijzigen en te verwijderen.
+
+### Hoe frontend, API en database lokaal samenwerken
+
+```
+Browser (localhost:5173)
+   │  fetch("/api/...") met credentials: "include"
+   ▼
+Vite-ontwikkelserver ── proxy /api ──► ASP.NET Core-API (localhost:5274)
+                                          │  Identity leest de cookie, [Authorize] controleert de rol
+                                          ▼
+                                       EF Core ──► SQL Server (PortfolioDb)
+```
+
+- In `frontend/vite.config.js` staat een proxy: elk verzoek naar `/api` gaat door naar `http://localhost:5274`. Daardoor ziet de browser alles op één adres. CORS is dan niet nodig en de Identity-cookie gaat gewoon mee.
+- Alle `fetch`-code staat in `frontend/src/api/client.js`. De bestanden `projects.js`, `blogposts.js` en `auth.js` kiezen alleen het pad en de methode. De componenten roepen deze functies aan.
+- Na het laden of verversen vraagt `AuthProvider` via `GET /api/auth/me` wie er is ingelogd en met welke rollen.
+- Er staan geen wachtwoorden, tokens of sleutels in de frontendcode of in `localStorage`. De aanmelding zit alleen in de Identity-cookie, en die is HttpOnly (JavaScript kan hem niet lezen).
+- De knoppen zijn alleen voor het gemak. De API controleert bij iedere POST, PUT en DELETE zelf de rol: zonder login 401, als Gast 403.
+
+### Testrollen
+
+Een nieuw account krijgt altijd de rol Gast. Een Editor of Admin maak je zoals hierboven beschreven met `backend/scripts/rol-toekennen.sql`. Log daarna opnieuw in, zodat de nieuwe rol in de cookie staat.
+
+### Aandachtspunten voor een latere deployment (cookie en CSRF)
+
+- **HTTPS en Secure:** online moet de site via HTTPS draaien en moet de cookie `Secure` zijn, zodat hij alleen over HTTPS wordt verstuurd. Lokaal draait de API op http, dus dat staat nu nog niet aan.
+- **HttpOnly:** de Identity-cookie blijft `HttpOnly`, zodat JavaScript hem niet kan uitlezen.
+- **SameSite en één adres:** lokaal zorgt de Vite-proxy dat frontend en API hetzelfde adres hebben. Online moeten frontend en `/api` ook via hetzelfde publieke adres bereikbaar zijn, anders zijn CORS- en SameSite-instellingen nodig.
+- **CSRF:** de browser stuurt de cookie automatisch mee, ook als een andere website een verzoek laat doen. Voor deployment krijgen schrijfverzoeken daarom een antiforgery-token: de frontend vraagt een token op bij de API en stuurt het mee in een header. De API controleert dat token naast de login en de rol.
+- **Geheimen:** de connectionstring en andere geheimen komen online in configuratie of secrets, niet in de repository.
+
 ## Tests
 
 In de map `backend/PortfolioApi.Tests` staat een xUnit-testproject. Het zit samen met de API in de solution `backend/PortfolioApi.slnx`.
 
 De tests starten de echte API in het geheugen en sturen HTTP-requests (met `WebApplicationFactory`). Ze gebruiken een aparte database `PortfolioDb_Test` (zie `appsettings.Testing.json`), zodat de gewone database niet wordt aangeraakt. Die testdatabase wordt bij elke testrun opnieuw aangemaakt.
 
-Tests uitvoeren: ga naar de map `backend` en voer uit: `dotnet test`
+Tests uitvoeren: ga naar de map `backend` en voer uit: `dotnet test`. Hiervoor moet SQL Server draaien.
