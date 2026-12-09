@@ -1,7 +1,7 @@
 const statusTeksten = {
   400: "De invoer is niet geldig.",
-  401: "Niet ingelogd.",
-  403: "Onvoldoende rechten.",
+  401: "Niet ingelogd (401). Log in om dit te doen.",
+  403: "Onvoldoende rechten (403). Alleen een Editor of Admin mag dit.",
   404: "Niet gevonden.",
   502: "De API is niet bereikbaar. Draait de backend?",
 };

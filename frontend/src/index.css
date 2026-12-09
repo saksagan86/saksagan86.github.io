@@ -171,6 +171,46 @@ form button {
   color: #7f1d1d;
 }
 
+.pagina-kop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.acties {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+button.secundair {
+  background: #fff;
+  color: var(--accent);
+}
+
+button.gevaar {
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
+.beheer-form {
+  max-width: 560px;
+  padding: 16px;
+  margin-bottom: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.beheer-form h2 {
+  margin: 0;
+}
+
+.beheer-form .acties button {
+  margin-top: 0;
+}
+
 .site-footer {
   padding: 16px 0;
   border-top: 1px solid var(--border);

@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 
-export default function BlogpostCard({ blogpost }) {
+// children: optionele beheerknoppen die de pagina meegeeft.
+export default function BlogpostCard({ blogpost, children }) {
   const datum = new Date(blogpost.publicatiedatum).toLocaleDateString("nl-NL");
 
   return (
@@ -8,6 +9,7 @@ export default function BlogpostCard({ blogpost }) {
       <h2>{blogpost.titel}</h2>
       <p className="meta">{datum}</p>
       <Link to={`/blog/${blogpost.id}`}>Lees blogpost</Link>
+      {children}
     </article>
   );
 }
