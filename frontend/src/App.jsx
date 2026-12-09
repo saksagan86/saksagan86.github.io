@@ -1,43 +1,35 @@
-import { useEffect, useState } from "react";
-import { getProjects } from "./api/projects.js";
+import { NavLink, Route, Routes } from "react-router";
+import ProjectsPage from "./pages/ProjectsPage.jsx";
+import ProjectPage from "./pages/ProjectPage.jsx";
+import BlogpostsPage from "./pages/BlogpostsPage.jsx";
+import BlogpostPage from "./pages/BlogpostPage.jsx";
+import NotFoundPage from "./pages/NotFoundPage.jsx";
 
 export default function App() {
-  const [projects, setProjects] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function laadProjecten() {
-      try {
-        const data = await getProjects(controller.signal);
-        setProjects(data);
-      } catch (err) {
-        if (err.name !== "AbortError") setError(err.message);
-      } finally {
-        if (!controller.signal.aborted) setLoading(false);
-      }
-    }
-
-    laadProjecten();
-    return () => controller.abort();
-  }, []);
-
-  if (loading) return <p>Projecten laden...</p>;
-  if (error) return <p role="alert">{error}</p>;
-  if (projects.length === 0) return <p>Er zijn nog geen projecten.</p>;
-
   return (
-    <main>
-      <h1>Projecten</h1>
-      <ul>
-        {projects.map((project) => (
-          <li key={project.id}>
-            <strong>{project.titel}</strong> – {project.categorie}
-          </li>
-        ))}
-      </ul>
-    </main>
+    <>
+      <header className="site-header">
+        <p className="logo">Portfolio</p>
+        <nav aria-label="Hoofdmenu">
+          <NavLink to="/projects">Projecten</NavLink>
+          <NavLink to="/blog">Blog</NavLink>
+        </nav>
+      </header>
+
+      <main>
+        <Routes>
+          <Route path="/" element={<ProjectsPage />} />
+          <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/projects/:projectId" element={<ProjectPage />} />
+          <Route path="/blog" element={<BlogpostsPage />} />
+          <Route path="/blog/:blogpostId" element={<BlogpostPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </main>
+
+      <footer className="site-footer">
+        <p>Portfolio – WPFW 2026</p>
+      </footer>
+    </>
   );
 }

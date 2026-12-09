@@ -1,0 +1,13 @@
+import { Link } from "react-router";
+
+export default function BlogpostCard({ blogpost }) {
+  const datum = new Date(blogpost.publicatiedatum).toLocaleDateString("nl-NL");
+
+  return (
+    <article className="card">
+      <h2>{blogpost.titel}</h2>
+      <p className="meta">{datum}</p>
+      <Link to={`/blog/${blogpost.id}`}>Lees blogpost</Link>
+    </article>
+  );
+}
