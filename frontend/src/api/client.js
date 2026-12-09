@@ -29,9 +29,24 @@ export async function apiRequest(path, options = {}) {
   const result = await fetch(`/api${path}`, request);
 
   if (!result.ok) {
-    const message = statusTeksten[result.status] ?? `Er ging iets mis (${result.status}).`;
+    const details = await leesValidatiefouten(result);
+    const message =
+      details ?? statusTeksten[result.status] ?? `Er ging iets mis (${result.status}).`;
     throw new ApiError(result.status, message);
   }
 
-  return result.status === 204 ? null : result.json();
+  const tekst = await result.text();
+  return tekst ? JSON.parse(tekst) : null;
+}
+
+// Bij 400 stuurt ASP.NET een ValidationProblem met de fouten per veld.
+async function leesValidatiefouten(result) {
+  if (result.status !== 400) return null;
+  try {
+    const problem = await result.json();
+    if (!problem.errors) return null;
+    return Object.values(problem.errors).flat().join(" ");
+  } catch {
+    return null;
+  }
 }

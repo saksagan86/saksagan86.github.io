@@ -1,20 +1,17 @@
-import { NavLink, Route, Routes } from "react-router";
+import { Route, Routes } from "react-router";
+import SiteHeader from "./components/SiteHeader.jsx";
 import ProjectsPage from "./pages/ProjectsPage.jsx";
 import ProjectPage from "./pages/ProjectPage.jsx";
 import BlogpostsPage from "./pages/BlogpostsPage.jsx";
 import BlogpostPage from "./pages/BlogpostPage.jsx";
+import LoginPage from "./pages/LoginPage.jsx";
+import RegisterPage from "./pages/RegisterPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 
 export default function App() {
   return (
     <>
-      <header className="site-header">
-        <p className="logo">Portfolio</p>
-        <nav aria-label="Hoofdmenu">
-          <NavLink to="/projects">Projecten</NavLink>
-          <NavLink to="/blog">Blog</NavLink>
-        </nav>
-      </header>
+      <SiteHeader />
 
       <main>
         <Routes>
@@ -23,6 +20,8 @@ export default function App() {
           <Route path="/projects/:projectId" element={<ProjectPage />} />
           <Route path="/blog" element={<BlogpostsPage />} />
           <Route path="/blog/:blogpostId" element={<BlogpostPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
