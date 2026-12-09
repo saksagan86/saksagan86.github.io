@@ -138,6 +138,36 @@ Een nieuw account krijgt altijd de rol Gast. Een Editor of Admin maak je zoals h
 - **CSRF:** de browser stuurt de cookie automatisch mee, ook als een andere website een verzoek laat doen. Voor deployment krijgen schrijfverzoeken daarom een antiforgery-token: de frontend vraagt een token op bij de API en stuurt het mee in een header. De API controleert dat token naast de login en de rol.
 - **Geheimen:** de connectionstring en andere geheimen komen online in configuratie of secrets, niet in de repository.
 
+## Opdracht 6: lokaal met Docker Compose
+
+Met Docker Compose draaien database, API en frontend samen in containers. Hiervoor is Docker Desktop nodig. SQL Server Express hoeft hiervoor niet te draaien.
+
+| Service | Image | Wat het doet |
+|---|---|---|
+| `db` | `mcr.microsoft.com/mssql/server:2022-latest` | SQL Server. De data staat in het benoemde volume `portfolio-data`. |
+| `api` | gebouwd met `backend/Dockerfile` | De ASP.NET Core-API op poort 8080 in het Compose-netwerk. |
+| `web` | gebouwd met `frontend/Dockerfile` | Nginx levert de React-build en stuurt `/api` door naar `http://api:8080`. |
+
+### Starten
+
+1. Kopieer `.env.example` naar `.env` en kies een eigen wachtwoord voor `MSSQL_SA_PASSWORD` (minstens 8 tekens met hoofdletter, kleine letter, cijfer en leesteken). `.env` staat in `.gitignore` en wordt nooit gecommit.
+2. Voer in de hoofdmap van de repository uit: `docker compose up -d --build --wait`
+3. Open http://localhost:8080.
+
+Bij het starten past de API zelf de EF Core-migraties toe en maakt de rollen Gast, Editor en Admin aan. De container van SQL Server accepteert de licentie van SQL Server Developer (`ACCEPT_EULA`); die editie is alleen voor ontwikkelen en testen.
+
+### Testrollen in de container
+
+Registreer eerst een account via de website. Ken daarna de rol toe met `backend/scripts/rol-toekennen.sql`, bijvoorbeeld in SSMS met server `127.0.0.1,14333`, login `sa` en het wachtwoord uit `.env`. Log daarna opnieuw in.
+
+### Controleren dat het volume de data bewaart
+
+1. Maak als Editor een project aan.
+2. Vervang de containers: `docker compose up -d --force-recreate --wait`
+3. Ververs de website: het project bestaat nog, omdat de database in het volume staat.
+
+Stoppen kan met `docker compose down`. Let op: `docker compose down -v` verwijdert ook het volume en dus alle data.
+
 ## Tests
 
 In de map `backend/PortfolioApi.Tests` staat een xUnit-testproject. Het zit samen met de API in de solution `backend/PortfolioApi.slnx`.

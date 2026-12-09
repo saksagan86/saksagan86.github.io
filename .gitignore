@@ -1,0 +1,4 @@
+# Lokale geheimen (Docker Compose)
+.env
+.env.*
+!.env.example
