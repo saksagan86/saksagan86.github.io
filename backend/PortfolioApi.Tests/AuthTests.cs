@@ -62,7 +62,7 @@ public class AuthTests
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains(response.Headers.GetValues("Set-Cookie"),
-            cookie => cookie.StartsWith(".AspNetCore.Identity.Application="));
+            cookie => cookie.StartsWith("Portfolio.Session=") && cookie.Contains("httponly"));
 
         var ik = await client.GetFromJsonAsync<GebruikerDto>("/api/auth/me");
         Assert.Equal(email, ik!.Email);

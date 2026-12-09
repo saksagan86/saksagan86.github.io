@@ -13,14 +13,24 @@ export class ApiError extends Error {
   }
 }
 
+// CSRF (Les 11): vraag vóór elke schrijfactie een antiforgery-token op bij de API.
+async function haalCsrfToken(signal) {
+  const result = await fetch("/api/security/csrf", { credentials: "include", cache: "no-store", signal });
+  if (!result.ok) throw new ApiError(result.status, "Beveiligingstoken ophalen is mislukt.");
+  return (await result.json()).token;
+}
+
 export async function apiRequest(path, options = {}) {
   const { body, ...rest } = options;
+  const method = (rest.method ?? "GET").toUpperCase();
+  const csrf = method === "GET" ? {} : { "X-CSRF-TOKEN": await haalCsrfToken(rest.signal) };
 
   const request = {
     ...rest,
     credentials: "include",
     headers: {
       ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+      ...csrf,
       ...rest.headers,
     },
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PortfolioApi.Auth;
 using PortfolioApi.Data;
@@ -7,8 +8,11 @@ using PortfolioApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ----  Services registreren  
-builder.Services.AddControllers();
+// ----  Services registreren
+// CSRF (Les 11): het filter controleert bij POST, PUT en DELETE het antiforgery-token. GET blijft vrij.
+// Het ingebouwde antiforgeryfilter van MVC heeft de services van AddControllersWithViews nodig (er zijn geen views).
+builder.Services.AddControllersWithViews(options =>
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 builder.Services.AddOpenApi();
 
 // Swagger services 
@@ -25,6 +29,26 @@ builder.Services.AddDbContext<PortfolioDbContext>(options =>
 builder.Services.AddIdentityApiEndpoints<User>()
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<PortfolioDbContext>();
+
+// Cookies: altijd HttpOnly. Buiten Development alleen via HTTPS (Secure).
+var securePolicy = builder.Environment.IsDevelopment()
+    ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Cookie.Name = "Portfolio.Session";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = securePolicy;
+});
+// Antiforgery: React stuurt het token mee in de header X-CSRF-TOKEN.
+builder.Services.AddAntiforgery(options =>
+{
+    options.HeaderName = "X-CSRF-TOKEN";
+    options.Cookie.Name = "Portfolio.Antiforgery";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = securePolicy;
+});
 
 // Autorisatie: alleen Editor en Admin mogen schrijven. Admin staat er expliciet bij.
 builder.Services.AddAuthorizationBuilder()

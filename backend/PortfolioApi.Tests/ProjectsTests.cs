@@ -119,6 +119,19 @@ public class ProjectsTests
     }
 
     [Fact]
+    public async Task Post_AlsEditorZonderCsrfToken_Geeft400()
+    {
+        // Arrange: ingelogd als Editor, maar zonder antiforgery-token
+        var editor = await _factory.MaakIngelogdeClientAsync(Rollen.Editor, metCsrf: false);
+
+        // Act
+        var response = await editor.PostAsJsonAsync(Url, NieuwProject());
+
+        // Assert: de CSRF-controle weigert het verzoek
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Post_AlsGast_Geeft403()
     {
         // Arrange
