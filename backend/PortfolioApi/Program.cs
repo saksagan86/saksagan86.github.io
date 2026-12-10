@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -49,6 +50,11 @@ builder.Services.AddAntiforgery(options =>
     options.Cookie.SameSite = SameSiteMode.Lax;
     options.Cookie.SecurePolicy = securePolicy;
 });
+
+// Sleutels voor cookies en CSRF-tokens in de database (Les 11), zodat iedere API-container dezelfde gebruikt.
+builder.Services.AddDataProtection()
+    .SetApplicationName("Portfolio")
+    .PersistKeysToDbContext<PortfolioDbContext>();
 
 // Autorisatie: alleen Editor en Admin mogen schrijven. Admin staat er expliciet bij.
 builder.Services.AddAuthorizationBuilder()
