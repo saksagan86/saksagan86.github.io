@@ -27,7 +27,7 @@ export default function App() {
       </main>
 
       <footer className="site-footer">
-        <p>Portfolio – WPFW 2026</p>
+        <p>Portfolio – WPFW 2026 – gepubliceerd via GitHub Actions</p>
       </footer>
     </>
   );
