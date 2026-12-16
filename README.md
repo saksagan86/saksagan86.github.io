@@ -168,6 +168,44 @@ Registreer eerst een account via de website. Ken daarna de rol toe met `backend/
 
 Stoppen kan met `docker compose down`. Let op: `docker compose down -v` verwijdert ook het volume en dus alle data.
 
+## Opdracht 6: online op Azure
+
+Website: https://portfolio-web.proudtree-c3322b3b.westeurope.azurecontainerapps.io
+
+| Onderdeel | Azure-dienst |
+|---|---|
+| React + Nginx | Container App `portfolio-web` (publiek, HTTPS) |
+| API | Container App `portfolio-api` (alleen intern bereikbaar) |
+| Images | Azure Container Registry |
+| Database | Azure SQL Database `PortfolioDb` |
+
+De eerste keer kan het laden even duren, omdat de apps en de database in slaap gaan als niemand de site gebruikt.
+
+### Configuratie
+
+- De connectionstring staat als secret in de Container App van de API (`ConnectionStrings__PortfolioDb`), niet in de repository.
+- Verder staat op de API: `ASPNETCORE_ENVIRONMENT=Production` en `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` (Azure doet HTTPS, zo weet de API dat het verzoek via HTTPS kwam).
+- De web-app krijgt `API_ORIGIN` met het interne adres van de API.
+- GitHub logt in bij Azure met OIDC. In het GitHub-environment `azure` staan alleen ID's en namen als variables (`AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `RESOURCE_GROUP`, `ACR_NAME`, `ACR_LOGIN_SERVER`, `API_APP`, `WEB_APP`), geen wachtwoorden.
+
+### Migraties
+
+De API voert bij het opstarten zelf de EF Core-migraties uit (`RolSeeder`). Een nieuwe versie maakt dus automatisch nieuwe tabellen aan, de bestaande data blijft staan.
+
+### Testrollen online
+
+Registreer via de website (je krijgt Gast). Open in de Azure Portal de database `PortfolioDb` > Query editor en voer `backend/scripts/rol-toekennen.sql` uit zonder de regel `USE PortfolioDb;`. Log daarna opnieuw in.
+
+### Opnieuw publiceren
+
+De workflow `.github/workflows/ci-cd.yml` start bij een push naar `main`:
+
+1. `verify`: backendtests (met een tijdelijke SQL Server) en de React-build. Gaat dit fout, dan stopt de workflow.
+2. `publish`: bouwt de twee images en zet ze in de registry.
+3. `deploy`: zet de nieuwe images in de Container Apps.
+
+Dus: wijziging maken, committen en pushen naar `main`. De workflow kan ook met de hand gestart worden via Actions > Run workflow.
+
 ## Tests
 
 In de map `backend/PortfolioApi.Tests` staat een xUnit-testproject. Het zit samen met de API in de solution `backend/PortfolioApi.slnx`.
